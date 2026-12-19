@@ -616,6 +616,7 @@ The drawing appears in the window (and `SMS_WINDOW_SHOTS` captures), not in `SMS
 | `line(x0, y0, x1, y1, thickness, c)`, `triangle`, `circle`, `circle_outline` | shapes |
 | `text(x, y, size, c, flags, s)`, `text_width(size, s)` | text, `size` the line's height; flags `SMS_TEXT_SHADOW`, `SMS_TEXT_OUTLINE`, `SMS_TEXT_CENTER`, `SMS_TEXT_RIGHT`; `\n` breaks lines. ASCII only (other characters show as `?`). |
 | `image_load(mod, "file.png")`, `image_create(mod, rgba, w, h)` | an image (PNG, JPEG, TGA or BMP from the mod's folder, or RGBA8 pixels, row 0 at the top); freed with `image_free` or when the mod unloads |
+| `image_from_disc(mod, "data/game_6.szs", "timg/x.bti")` | (API 1.9; check `size`) a `.bti` texture of the player's own disc, from an archive (Yaz0 or not) or, with `NULL` for the member, a plain disc file: the game's art without carrying it. 0 if there is none. It reads the disc, so load once |
 | `image(img, x, y, w, h, tint)`, `image_region(img, x, y, w, h, u0, v0, u1, v1, tint)`, `image_size` | images, smoothly scaled (mipmapped) |
 | `clip_push(x, y, w, h)`, `clip_pop()` | draw only inside a rectangle; nest freely |
 | `world_line(&a, &b, thickness, c)`, `world_box(&centre, &half, thickness, c)`, `world_ring(&centre, radius, thickness, c)` | lines in the world through the game camera, cut at the camera's near plane; over the scene, not hidden behind walls |
@@ -888,7 +889,7 @@ Constants for commands: `sms.MUSIC_EVENT`, `sms.MUSIC_FANFARE_RACE` (and the `SO
 | `rect(x, y, w, h, c)`, `rect_outline(x, y, w, h, thickness, c)`, `gradient(x, y, w, h, top, bottom)` | rectangles |
 | `line(x0, y0, x1, y1, thickness, c)`, `triangle(x0, y0, x1, y1, x2, y2, c)`, `circle(x, y, r, c)`, `circle_outline(x, y, r, thickness, c)` | shapes |
 | `text(x, y, size, c, text [, flags])`, `text_width(size, text)` | text; returns its width. Flags: `sms.SHADOW`, `sms.OUTLINE`, `sms.CENTER`, `sms.RIGHT` (add them) |
-| `image_load(path)`, `image_create(w, h, rgba)`, `image_free(img)`, `image_size(img)` | images: a file in the mod's folder, or a string of `w * h * 4` RGBA bytes |
+| `image_load(path)`, `image_from_disc(file, member)` (1.9), `image_create(w, h, rgba)`, `image_free(img)`, `image_size(img)` | images: a file in the mod's folder, or a string of `w * h * 4` RGBA bytes |
 | `image(img, x, y, w, h [, tint])`, `image_region(img, x, y, w, h, u0, v0, u1, v1 [, tint])` | draw one |
 | `clip_push(x, y, w, h)`, `clip_pop()` | clipping |
 | `world_line(a, b [, thickness, c])`, `world_box(centre, half [, thickness, c])`, `world_ring(centre, r [, thickness, c])` | the world |

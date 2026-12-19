@@ -40,9 +40,9 @@
 #include <stdint.h>
 
 #define SMS_MOD_API_MAJOR 1
-#define SMS_MOD_API_MINOR 8
+#define SMS_MOD_API_MINOR 9
 /* 0 in a release; N in the pre-release vMAJOR.MINOR.0-beta.N (API 1.5) */
-#define SMS_MOD_API_PRERELEASE 0
+#define SMS_MOD_API_PRERELEASE 1
 #define SMS_MOD_API_VERSION ((uint32_t)SMS_MOD_API_MAJOR << 16 | SMS_MOD_API_MINOR)
 
 #if defined(_WIN32)
@@ -1408,6 +1408,12 @@ typedef struct SmsDrawApi {
 	   above, at the bottom anchors) the ones other mods took there this
 	   frame, so panels never overlap. Returns 0 if it does not fit. */
 	int (*hud_slot)(SmsMod* mod, int anchor, float w, float h, SmsRect* out);
+	/* (API 1.9; check size) A texture (.bti) of the player's own disc as an
+	   image: the disc file `file` itself ("data/x.bti"), or, with `member`,
+	   a file inside that archive ("data/game_6.szs", "timg/x.bti"). A mod
+	   shows the game's art without carrying it. 0 if there is no such file or
+	   it is not a texture; freed like any image. Reads the disc: load once. */
+	SmsImage (*image_from_disc)(SmsMod* mod, const char* file, const char* member);
 } SmsDrawApi;
 
 typedef struct SmsPad {

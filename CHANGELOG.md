@@ -4,6 +4,13 @@ A release's tag is the API version (`v1.1.0` is API 1.1). Within a major version
 
 Pre-releases (`v1.5.0-beta.1`, `-beta.2`, ...) lead to a release and are listed under it, newest first, until it comes out. What a beta added may still change before the release; see [Pre-releases](docs/MODDING.md#pre-releases).
 
+## 1.9.0 (in beta)
+
+### 1.9.0-beta.1
+
+- `draw->image_from_disc(mod, file, member)` (check `size`): a `.bti` texture of the player's own disc as an image, from an archive member or a plain disc file, so a mod shows the game's art without carrying it. In Lua, `sms.draw.image_from_disc(file, member)` (nil if there is none).
+- `SMS_MOD_API_PRERELEASE` is 1. The lua mod is version 1.9.0-beta.1.
+
 ## 1.8.0
 
 General tools for a mod's own weapons, effects and models: what made the game's FLUDD weapons (1.7) is now open to any mod, and those weapons are a mod of their own (Allebale's FLUDD Weapons). And for mods that change the game's progress, such as a randomizer: coins' looks, which blue coin is which, effects on an object, the episode select's cursor and episodes' names.

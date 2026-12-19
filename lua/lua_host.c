@@ -1606,6 +1606,19 @@ static int d_image_load(lua_State* L)
 	lua_pushinteger(L, img);
 	return 1;
 }
+/* image_from_disc(file, [member]) */
+static int d_image_from_disc(lua_State* L)
+{
+	const char* file = luaL_checkstring(L, 1);
+	const char* member = luaL_optstring(L, 2, NULL);
+	const SmsImage img = SMS_API_HAS(api->draw, image_from_disc) ? api->draw->image_from_disc(MOD(L), file, member) : 0;
+	if (img)
+		lua_pushinteger(L, img);
+	else
+		lua_pushnil(L);
+	return 1;
+}
+
 /* image_create(w, h, rgba) with rgba a string of w * h * 4 bytes */
 static int d_image_create(lua_State* L)
 {
@@ -2505,6 +2518,7 @@ static const luaL_Reg kDraw[] = {
 	{"canvas", d_canvas}, {"rect", d_rect}, {"rect_outline", d_rect_outline}, {"gradient", d_gradient},
 	{"line", d_line}, {"triangle", d_triangle}, {"circle", d_circle}, {"circle_outline", d_circle_outline},
 	{"text", d_text}, {"text_width", d_text_width}, {"image_load", d_image_load}, {"image_create", d_image_create},
+	{"image_from_disc", d_image_from_disc},
 	{"image_free", d_image_free}, {"image_size", d_image_size}, {"image", d_image}, {"image_region", d_image_region},
 	{"clip_push", d_clip_push}, {"clip_pop", d_clip_pop}, {"world_line", d_world_line}, {"world_box", d_world_box},
 	{"world_ring", d_world_ring}, {"world_text", d_world_text}, {"hud_slot", d_hud_slot},
