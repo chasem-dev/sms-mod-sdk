@@ -42,7 +42,7 @@
 #define SMS_MOD_API_MAJOR 1
 #define SMS_MOD_API_MINOR 9
 /* 0 in a release; N in the pre-release vMAJOR.MINOR.0-beta.N (API 1.5) */
-#define SMS_MOD_API_PRERELEASE 1
+#define SMS_MOD_API_PRERELEASE 0
 #define SMS_MOD_API_VERSION ((uint32_t)SMS_MOD_API_MAJOR << 16 | SMS_MOD_API_MINOR)
 
 #if defined(_WIN32)
@@ -1073,7 +1073,7 @@ typedef struct SmsCoreApi {
 	   (the lua mod hosts "lua"). One host a runtime; script mods load after
 	   every native mod, and stop before their host unloads. */
 	int (*host_runtime)(SmsMod* host, const char* runtime, SmsScriptStartFn start, SmsScriptStopFn stop, void* user);
-	/* (API 1.8; check size) Another mod loaded (on=1) or unloaded (0) for this session only: its switch in the
+	/* (API 1.9; check size) Another mod loaded (on=1) or unloaded (0) for this session only: its switch in the
 	   Mods menu and the switches saved are left as they are, so the next start is as the player set it. It
 	   happens at the next frame, so is_loaded says so from then. A mod that switches one on for a while (a level
 	   that needs it) switches it off again after. 1 asked, 0 not: no such mod, or `id` is the asking mod's own. */
@@ -1236,7 +1236,7 @@ typedef struct SmsGameApi {
 	   kept, 0 not: no such actor or joint, the actor gone or hidden, the
 	   effect not in this stage, or no room for it. */
 	int (*object_particle)(SmsObject obj, uint32_t id, int joint);
-	/* (API 1.8; check size) FLUDD says `text` in his balloon on the HUD, as with the game's own hints (with his
+	/* (API 1.9; check size) FLUDD says `text` in his balloon on the HUD, as with the game's own hints (with his
 	   voice), whether Mario has FLUDD now or not: ASCII, '\n' starts a line (wrap it yourself: about 30
 	   letters a line, 3 lines), up to 1000 bytes (copied). It closes after `seconds` (0 or less: as long as the
 	   game's own would stay up). A mod's text up already is replaced at once (a count of 3, 2, 1 keeps
@@ -1342,12 +1342,12 @@ typedef struct SmsPlayerApi {
 	   reaching 0 loses a life. Under water it takes air instead. 0 when there
 	   is no Mario. */
 	int (*hurt)(int points);
-	/* (API 1.8; check size) Mario drawn laid along the ground under him (on=1), as in the game's own slides
+	/* (API 1.9; check size) Mario drawn laid along the ground under him (on=1), as in the game's own slides
 	   down a slope (his model turned to the ground's slant, and lifted onto it), whatever he is doing: a slide
 	   of a mod's own on a hill, so he is not drawn level, half in the slope. 0: as the game draws him. Each
 	   player's; a mod's goes when it unloads. 0 when there is no Mario. */
 	int (*set_ground_tilt)(int on);
-	/* (API 1.8; check size) The game's own slide motion (mSlideVel, units a frame, x and z; y unused) while
+	/* (API 1.9; check size) The game's own slide motion (mSlideVel, units a frame, x and z; y unused) while
 	   Mario slides on his belly or slips: it moves him on, and the game takes him as still sliding (on flat
 	   ground its slide stops, and he gets up, once that motion has died away), so a mod keeping a slide going
 	   sets it each frame. 0 when there is no Mario. */
@@ -2511,9 +2511,9 @@ struct SmsApi {
 	const SmsWaterApi* water;       /* API 1.8 (SMS_API_HAS(api, water)) */
 	const SmsActorApi* actor;       /* API 1.8 (SMS_API_HAS(api, actor)) */
 	const SmsModelApi* models;      /* API 1.8 (SMS_API_HAS(api, models)) */
-	const SmsPartsApi* parts;       /* (SMS_API_HAS(api, parts); check its magic) */
-	const SmsLevelsApi* levels;     /* (SMS_API_HAS(api, levels); check its magic) */
-	const SmsBodiesApi* bodies;     /* (SMS_API_HAS(api, bodies); check its magic) */
+	const SmsPartsApi* parts;       /* API 1.9 (SMS_API_HAS(api, parts); check its magic) */
+	const SmsLevelsApi* levels;     /* API 1.9 (SMS_API_HAS(api, levels); check its magic) */
+	const SmsBodiesApi* bodies;     /* API 1.9 (SMS_API_HAS(api, bodies); check its magic) */
 };
 
 /* ------------------------------------------------------------------ the mod's side */

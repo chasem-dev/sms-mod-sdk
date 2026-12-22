@@ -4,12 +4,18 @@ A release's tag is the API version (`v1.1.0` is API 1.1). Within a major version
 
 Pre-releases (`v1.5.0-beta.1`, `-beta.2`, ...) lead to a release and are listed under it, newest first, until it comes out. What a beta added may still change before the release; see [Pre-releases](docs/MODDING.md#pre-releases).
 
-## 1.9.0 (in beta)
-
-### 1.9.0-beta.1
+## 1.9.0
 
 - `draw->image_from_disc(mod, file, member)` (check `size`): a `.bti` texture of the player's own disc as an image, from an archive member or a plain disc file, so a mod shows the game's art without carrying it. In Lua, `sms.draw.image_from_disc(file, member)` (nil if there is none).
-- `SMS_MOD_API_PRERELEASE` is 1. The lua mod is version 1.9.0-beta.1.
+- `api->parts` (`SmsPartsApi`, check `SMS_API_HAS` and `SMS_PARTS_MAGIC`): an actor's model by its parts — joint poses, hiding or tinting materials, hiding joints or worn models, reading and moving vertices, freezing animations (`freeze_anim`), player models (`player_part`), Yoshi's colour (`yoshi_color`), and custom HUD pictures (`hud_picture`).
+- `api->levels` (`SmsLevelsApi`, check `SMS_API_HAS` and `SMS_LEVELS_MAGIC`): list installed custom levels and their Shine and blue coin counts, enter a custom level (`enter`), check the current level (`current`) and total special Shines (`special_shines`), and configure next-episode progression (`set_after_shine`, `after_shine`).
+- `api->bodies` (`SmsBodiesApi`, check `SMS_API_HAS` and `SMS_BODIES_MAGIC`): solid moving collision shapes of a mod's own (`create`, `place`, `hide`, `destroy`, `standing`).
+- `SmsEvTalk.text` (only on a game with `SMS_API_HAS(api, parts)`): show a mod's own text in an NPC's speech balloon.
+- `audio->play_music(lr, frames, rate, loop_from, volume)` (check `size`): play a mod's own looping 16-bit stereo PCM music while silencing the game's music.
+- `core->set_mod_on(mod, id, on)` (check `size`): load or unload another mod for the current session without changing saved switches.
+- `game->fludd_says(text, seconds)` (check `size`): show a mod's text in FLUDD's HUD balloon with FLUDD's voice.
+- `player->set_ground_tilt(on)` and `player->set_slide_velocity(vel)` (check `size`), plus `SMS_PLAYER_PART_CAP` for `player->set_hidden_parts`.
+- The lua mod is version 1.9.0.
 
 ## 1.8.0
 
