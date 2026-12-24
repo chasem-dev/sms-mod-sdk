@@ -4,6 +4,10 @@ A release's tag is the API version (`v1.1.0` is API 1.1). Within a major version
 
 Pre-releases (`v1.5.0-beta.1`, `-beta.2`, ...) lead to a release and are listed under it, newest first, until it comes out. What a beta added may still change before the release; see [Pre-releases](docs/MODDING.md#pre-releases).
 
+## 1.10.0 (in development)
+
+- `game->language()` (check `size`): the language the game's text is in, lower case: `"en"`, or the language pack's code (`"fr"`, `"de"`, `"es"`, `"it"`, `"pl"`, `"pt-br"`, `"sv"`; Super Mario Eclipse's end in `"-eclipse"`). A game with it takes UTF-8 in a mod's text: `draw->text` and the Mods menu draw the letters of those languages (accents, rings, cedillas, ogoneks, strokes), and `SmsEvTalk.text` and `fludd_says` show them in the game's font. An older game shows them as `?`.
+
 ## 1.9.0
 
 - `draw->image_from_disc(mod, file, member)` (check `size`): a `.bti` texture of the player's own disc as an image, from an archive member or a plain disc file, so a mod shows the game's art without carrying it. In Lua, `sms.draw.image_from_disc(file, member)` (nil if there is none).

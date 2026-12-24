@@ -938,7 +938,7 @@ typedef struct SmsEvTalk {
 	                      it; changeable (another of the stage's or the game's messages) */
 	int last;          /* SMS_TALK_MESSAGE: the talk ends after this one */
 	const char* text;  /* SMS_TALK_MESSAGE or SMS_TALK_START (an NPC with no message of its own): set
-	                      to show this text in the balloon in place of the message's own (copied; ASCII; its words wrapped to the balloon's
+	                      to show this text in the balloon in place of the message's own (copied; ASCII, or UTF-8 on a game with game->language; its words wrapped to the balloon's
 	                      30-character lines, \n for a line of its own, every 3 lines a page).
 	                      Only on a game with SMS_API_HAS(api, parts): an older game's SmsEvTalk ends at
 	                      `last` (it has no size), so setting it there writes past the event. */
@@ -1237,12 +1237,20 @@ typedef struct SmsGameApi {
 	   effect not in this stage, or no room for it. */
 	int (*object_particle)(SmsObject obj, uint32_t id, int joint);
 	/* (API 1.9; check size) FLUDD says `text` in his balloon on the HUD, as with the game's own hints (with his
-	   voice), whether Mario has FLUDD now or not: ASCII, '\n' starts a line (wrap it yourself: about 30
+	   voice), whether Mario has FLUDD now or not: ASCII (UTF-8 with game->language), '\n' starts a line (wrap it yourself: about 30
 	   letters a line, 3 lines), up to 1000 bytes (copied). It closes after `seconds` (0 or less: as long as the
 	   game's own would stay up). A mod's text up already is replaced at once (a count of 3, 2, 1 keeps
 	   up). A game message wanting the balloon takes it over. 1 shown, 0 not now (the game's own message is up,
 	   or no stage is being played): ask again later. */
 	int (*fludd_says)(const char* text, float seconds);
+	/* (API 1.10; check size) The language the game's text is in, lower case: "en" (the disc's own), or the
+	   language pack's code ("fr", "de", "es", "it", "pl", "pt-br", "sv"; Super Mario Eclipse's packs end in
+	   "-eclipse", e.g. "sv-eclipse"). A game with it also takes UTF-8 in a mod's text: draw->text and the
+	   Mods menu (option labels and choices) draw the letters of those languages (accents, rings, cedillas,
+	   ogoneks, strokes), and SmsEvTalk.text and fludd_says show them in the game's font (Polish letters only
+	   with the Polish pack; without it, unmarked). Curly quotes, dashes and the ellipsis show as plain ones;
+	   other characters as '?'. An older game shows every letter beyond ASCII as '?'. */
+	const char* (*language)(void);
 } SmsGameApi;
 
 /* game->object_set_color's `which` (API 1.5) */
@@ -1399,7 +1407,8 @@ typedef enum SmsAnchor {
 /* The canvas is the game's picture, 480 units high and as wide as the
    picture's aspect (640 at 4:3, about 853 at 16:9), from its top left. It is
    drawn at the window's resolution over the game and under the port's own
-   menus. Text is ASCII. */
+   menus. Text is ASCII (UTF-8 with the letters of the game's languages on a
+   game with game->language). */
 typedef struct SmsDrawApi {
 	uint32_t size;
 	void (*canvas)(float* w, float* h);
