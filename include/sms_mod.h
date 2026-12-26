@@ -1376,6 +1376,11 @@ typedef struct SmsCameraApi {
 	   when it is in front of the camera. depth (may be NULL): distance along
 	   the view. */
 	int (*world_to_canvas)(const SmsVec3* p, float* x, float* y, float* depth);
+	/* (API 1.10; check size: SMS_API_HAS(api->camera, behind)) The game's camera put behind Mario at
+	   once, looking along `yaw` (degrees, as SmsPlayer.yaw), at its usual height and distance, as
+	   the game does after its own warps: for a mod that moves him somewhere else and turns him. 0 when
+	   there is no camera, or it is not following him (a cutscene, a fixed camera). */
+	int (*behind)(float yaw);
 } SmsCameraApi;
 
 typedef enum SmsAnchor {
@@ -1454,12 +1459,19 @@ typedef struct SmsPad {
 	float trigger_l, trigger_r;       /* 0..1 */
 } SmsPad;
 
+/* input->key_down's mouse buttons: SMS_KEY_MOUSE + 1 left, + 2 middle, + 3 right, + 4 and + 5 the side ones */
+#define SMS_KEY_MOUSE 512
+
 typedef struct SmsInputApi {
 	uint32_t size;
 	/* Controller `port` (0..3) as read this frame, before any mod changed it
 	   and before a capture blanked it. */
 	int (*pad)(int port, SmsPad* out);
-	/* Keyboard, by scancode (key_from_name): down now; went down this frame. */
+	/* Keyboard, by scancode (key_from_name): down now; went down this frame. The mouse's buttons are
+	   keys too (key_from_name "MOUSE_LEFT", "MOUSE_MIDDLE", "MOUSE_RIGHT", "MOUSE_X1", "MOUSE_X2":
+	   SMS_KEY_MOUSE + 1 to 5), as bindings.txt names them; not while the Mods menu is open, nor the
+	   click that gives mouse look its capture back. A game without them: key_from_name returns -1 for
+	   those names. */
 	int (*key_down)(int scancode);
 	int (*key_pressed)(int scancode);
 	int (*key_from_name)(const char* name); /* SDL key names: "F3", "Space", "A"; -1 if unknown */
