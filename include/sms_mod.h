@@ -1352,6 +1352,11 @@ typedef struct SmsPlayerApi {
 	   ground its slide stops, and he gets up, once that motion has died away), so a mod keeping a slide going
 	   sets it each frame. 0 when there is no Mario. */
 	int (*set_slide_velocity)(const SmsVec3* vel);
+	/* (Check size reaches it.) One of Mario's own animations played over what he is doing, once through at
+	   `speed` (1 as made): by its file's name in the game's mario.szs, without .bck ("fence_punch", "door_kick",
+	   "jkick"...). Only how he is drawn; the game's own state goes on. It ends early on Yoshi, swimming, hanging
+	   or knocked over. NULL stops it. 1 when it is played, 0 for a name there is none of. */
+	int (*play_anim)(const char* name, float speed);
 } SmsPlayerApi;
 
 /* player->set_hidden_parts (API 1.5) */
