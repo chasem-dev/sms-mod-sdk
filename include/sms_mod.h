@@ -1193,8 +1193,9 @@ typedef struct SmsGameApi {
 	   reflections too; its particles are not. Kept until it is set again
 	   or the stage changes, whatever the model's colour animations do.
 	   An actor that has not made its model yet (a coin at
-	   SMS_EV_ITEM_SETUP) takes the colour once it has. 0 when the object
-	   has no model and is no actor. */
+	   SMS_EV_ITEM_SETUP) takes the colour once it has. Mario too (API 1.10:
+	   his body, his hands, his cap and hair). 0 when the object has no model
+	   and is no actor. */
 	int (*object_set_tint)(SmsObject obj, SmsColor color);
 	/* API 1.8: one of the game's particle effects (its number, as the
 	   game's PARTICLE_* in the decomp's Particles.hpp, docs/MODDING.md) at
@@ -1243,6 +1244,15 @@ typedef struct SmsGameApi {
 	   up). A game message wanting the balloon takes it over. 1 shown, 0 not now (the game's own message is up,
 	   or no stage is being played): ask again later. */
 	int (*fludd_says)(const char* text, float seconds);
+	/* (API 1.10; check size) The language the game's text is in, lower case: "en" (the disc's own), or the
+	   language pack's code ("fr", "de", "es", "it", "pl", "pt-br", "sv"; Super Mario Eclipse's packs end in
+	   "-eclipse", e.g. "sv-eclipse"): a mod's own text in the player's language. */
+	const char* (*language)(void);
+	/* (API 1.10; check size) As object_set_tint, but a coat: the colour
+	   over all of it, its light parts too (white gloves, a face), darker where its shading is (a coat of
+	   paint, blood); the colour's alpha how much. Mario too (his body, hands, cap and hair). 0 clears it
+	   (and a tint). 1 done. */
+	int (*object_set_coat)(SmsObject obj, SmsColor color);
 } SmsGameApi;
 
 /* game->object_set_color's `which` (API 1.5) */
@@ -2172,6 +2182,27 @@ typedef struct SmsWaterApi {
 
 typedef struct SmsWaterMeter SmsWaterMeter; /* (API 1.8, below) */
 
+/* actor->set_cut: a point on the plane and its normal (world), how the half on the normal's side and the
+   other are moved (world: three rows, the last column the offset), the inside's colour */
+typedef struct SmsCut {
+	SmsVec3 at, normal;
+	float above[3][4], below[3][4];
+	SmsColor inside;
+} SmsCut;
+
+/* actor->set_bite. `frame`: the bite's own space to the world (a turn and an offset, no scaling): the rest is in it, so
+   turned with the body the hole keeps its shape. */
+typedef struct SmsBite {
+	float frame[3][4];
+	SmsVec3 at[4];       /* the balls... */
+	float radius[4];     /* ...run together; 0: not used */
+	SmsVec3 body, reach; /* the body's rough shape, an egg (its middle, its reach each way): the flesh is only in it */
+	float rough;         /* how ragged its edge is (a length, over 0) */
+	float thick;         /* how far through the body can be at most */
+	float loose;         /* what sticks out of the egg's upper half this near the hole is gone too (0 nothing) */
+	SmsColor inside;     /* the flesh (its alpha is not used) */
+} SmsBite;
+
 typedef struct SmsActorApi {
 	uint32_t size;
 	/* Its speed, units a tick. 0: not an actor that moves. */
@@ -2237,6 +2268,70 @@ typedef struct SmsActorApi {
 	float (*gravity)(SmsObject actor);
 	/* The game's own effect on it this tick (ask each tick it lasts): SMS_EFFECT_*. 1 done. */
 	int (*effect)(SmsObject actor, int effect);
+	/* (API 1.10; check size) Its own behaviour held (still 1): the game
+	   neither moves it nor runs what it does (it cannot walk, attack or hurt), but draws it where it is, so a
+	   mod can move it (set_position) and turn it; let go (0) it carries on. Kept until let go or the stage
+	   changes. 1 done. */
+	int (*set_still)(SmsObject actor, int still);
+	/* (API 1.10; check size) Its model turned about its middle, after its
+	   own turn, as it is posed each frame: `x` degrees about the world's x, then `z` about its z, then `y`
+	   about its y (all 0: as it was). With set_model_scale's size. Kept until set to 0 or the stage changes. 1
+	   done. */
+	int (*set_model_turn)(SmsObject actor, float x, float y, float z);
+	/* (API 1.10; check size) Its model drawn see-through: `alpha` 1 as it
+	   was, 0 not seen, between mixed over what is behind it (writing no depth), with its tint if it has
+	   one. Its own model only (not what it wears: parts->hide_worn). Kept until set to 1 or the stage
+	   changes. 1 done. */
+	int (*set_model_alpha)(SmsObject actor, float alpha);
+	/* (API 1.10; check size) A copy of one of the stage's objects (an enemy,
+	   a platform: one the stage's file made, not one made during play) at `at`, turned `yaw` degrees, made as
+	   the stage made it: it moves, hits and is hit as the rest. This game only (not made for other players).
+	   At most 128 a stage, and none once the stage's memory runs low. The copy, or NULL. */
+	SmsObject (*copy)(SmsObject actor, const SmsVec3* at, float yaw);
+	/* (API 1.10; check size) How far and how soon an enemy sees Mario:
+	   its kind's search parameters (shared by all of that kind in the stage) at `scale` (0.1 to 10) times
+	   the stage's own: search and give-up distances and heights times it, sight angles too (up to all
+	   round), search and attack waits divided by it. 1 puts them back. Until the stage changes. 1 done,
+	   0 when it is no enemy with such parameters. */
+	int (*set_alertness)(SmsObject actor, float scale);
+	/* (API 1.10; check size) Another enemy of `actor`'s kind brought out at
+	   `at`, as the game brings one out of goo or a generator: one of its kind waiting (defeated) if there is
+	   one, else a new one made (at most 128 a stage, none once the stage's memory runs low). Works for
+	   enemies the game makes during play too (those actor->copy cannot copy). `actor` itself when it is
+	   defeated (it comes back: a respawn). The enemy, or NULL. */
+	SmsObject (*appear)(SmsObject actor, const SmsVec3* at);
+	/* (API 1.10; check size) Its animations run `speed` (0.1 to 8)
+	   times as fast (its moves that wait for them too: a Pokey's jumps, a Blooper's steps); 1 as they
+	   were. Until the stage changes (at most 256 actors at once). 1 done. */
+	int (*set_anim_speed)(SmsObject actor, float speed);
+	/* (API 1.10; check size) Its model's main colours, from its
+	   textures: up to `max` (4 at most), the most of it first, each colour's alpha how much of the
+	   model it is (out of 255). The number written, 0 with nothing to go by. Where its colour is not its
+	   pictures': a Gooble its own tint, a character the colour its body was made in (one colour each). */
+	int (*colors)(SmsObject actor, SmsColor* out, int max);
+	/* (API 1.10; check size) The game's class of it ("THamuKuri",
+	   "TKumokun"...), "" when it is none of the game's actors. Kept as long as the game runs. */
+	const char* (*class_name)(SmsObject actor);
+	/* (API 1.10; check size) The game's class of the manager it belongs to ("TKinopioManager",
+	   "TPeachManager": characters are all one class, TBaseNPC, their managers tell them apart), "" none. */
+	const char* (*manager_class)(SmsObject actor);
+	/* (API 1.10; check size) Its model cut in two by a plane, each half moved as `cut` says, and what
+	   colour its inside is; as it is drawn only (its collision stays one). Set it again each tick to move
+	   the halves; NULL makes it whole. 1 when it has a model. */
+	int (*set_cut)(SmsObject actor, const SmsCut* cut);
+	/* (API 1.10; check size) A bite taken out of its model: a ragged hole of a few balls run together, its
+	   wall drawn as torn flesh and the skin round it soaked in the same colour; as it is drawn only (its
+	   collision stays whole). Set it again each tick to have it follow the model; NULL makes it whole (as does
+	   a new stage). At most 32 at once. 1 when it has a model. */
+	int (*set_bite)(SmsObject actor, const SmsBite* bite);
+	/* (API 1.10; check size) The box of the part of its model that hangs on joint `joint` (0 to
+	   parts->joint_count - 1) alone: its corners `low` and `high` in the joint's frame, and that frame as it is
+	   posed now (to the world). 1; 0 with no such joint, or nothing on it. (A part that bends over several joints is
+	   not in its joint's box: mesh_points knows where that is.) */
+	int (*joint_box)(SmsObject actor, int joint, float frame[3][4], SmsVec3* low, SmsVec3* high);
+	/* (API 1.10; check size) Places on its model as it is posed now, bends and all, in the world: up to `most` of
+	   its vertices, spread over all of it. How many were written. */
+	int (*mesh_points)(SmsObject actor, SmsVec3* out, int most);
 } SmsActorApi;
 
 /* actor->effect (API 1.8) */

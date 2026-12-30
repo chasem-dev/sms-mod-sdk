@@ -4,6 +4,19 @@ A release's tag is the API version (`v1.1.0` is API 1.1). Within a major version
 
 Pre-releases (`v1.5.0-beta.1`, `-beta.2`, ...) lead to a release and are listed under it, newest first, until it comes out. What a beta added may still change before the release; see [Pre-releases](docs/MODDING.md#pre-releases).
 
+## Unreleased (1.10.0)
+
+- `actor->set_still(actor, still)`, `set_model_turn(actor, x, y, z)`, `set_model_alpha(actor, alpha)` (check `size`): an actor's behaviour held while it is still drawn, its model turned about its middle on any axis, and its model drawn see-through.
+- `actor->copy(actor, at, yaw)` and `actor->appear(actor, at)` (check `size`): a copy of one of the stage's objects at a place, and another enemy of a kind brought out as the game brings one out of goo or a generator (a defeated one itself: a respawn).
+- `actor->set_alertness(actor, scale)` and `actor->set_anim_speed(actor, speed)` (check `size`): how far and how soon an enemy's kind sees Mario, and an actor's animations faster or slower (the moves that wait for them too).
+- `actor->colors(actor, out, max)`, `class_name(actor)`, `manager_class(actor)` (check `size`): an actor's model's main colours, the game's class of it, and of its manager (characters are all one class; their managers tell them apart).
+- `actor->set_cut(actor, cut)` (check `size`): an actor's model cut in two by a plane (`SmsCut`: a point on it and its normal, how each half is moved, the colour of its inside), as it is drawn; NULL makes it whole.
+- `actor->set_bite(actor, bite)` (check `size`): a ragged hole taken out of an actor's model, its wall drawn as torn flesh (`SmsBite`); NULL makes it whole.
+- `actor->joint_box(actor, joint, frame, &low, &high)` (check `size`): the box of the part of an actor's model on one joint, and that joint's frame.
+- `actor->mesh_points(actor, out, most)` (check `size`): places on an actor's model as it is posed now, bends and all.
+- `game->object_set_tint` takes Mario too (his body, hands, cap and hair); `game->object_set_coat(obj, color)` (check `size`): a tint over an object's light parts too, as a coat of paint.
+- `game->language()` (check `size`): the language the game's text is in ("en", or the language pack's code).
+
 ## 1.9.0
 
 - `draw->image_from_disc(mod, file, member)` (check `size`): a `.bti` texture of the player's own disc as an image, from an archive member or a plain disc file, so a mod shows the game's art without carrying it. In Lua, `sms.draw.image_from_disc(file, member)` (nil if there is none).
